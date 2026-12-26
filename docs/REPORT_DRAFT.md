@@ -1,10 +1,10 @@
-# Scrambled Brains: interim technical report (draft, 2026-11-16)
+# Scrambled Brains: technical report (draft, 2026-12-25)
 
-> Draft for the 4 December report (milestone M3). Confirmatory runs are still in progress; numbers marked [pending] will be filled as rides finish. Source of every number: `fly-brain/docs/CURRENT_NUMBERS.md` and the result files it names.
+> Draft. The preregistered runs are finished: all 100 primary rides, the secondary design and the replays for prediction 3. Sources: Track A numbers from the confirmatory rides are computed from fly-brain's result files by `tools/track_a_stats.py`; every other number is from `fly-brain/docs/CURRENT_NUMBERS.md` and the result files it names. That ledger's text stops at 30 rides (2026-11-16).
 
 ## Abstract
 
-This is an interim draft, dated 2026-11-16. The confirmatory runs are still in progress and no preregistered prediction has been tested yet.
+The preregistered runs are complete, and all five predictions have an outcome: prediction 2 holds, predictions 1, 3 and 4 fail, and prediction 5's condition is not met (section 3.5).
 
 We ask how much of the measured wiring a fixed-weight spiking model of the whole fly central nervous system needs before a decoder stops learning a closed-loop task. The model is the Shiu et al. leaky integrate-and-fire model on the male CNS v1.0 connectome, which has 166,700 neurons. The task is to ride a simulated bicycle for 15 s below its self-stable speed, with side gusts. We degrade the wiring along a ladder of seven rungs. R0 is the real wiring and R5 has uniformly random targets. Three tracks test each rung:
 
@@ -14,22 +14,26 @@ We ask how much of the measured wiring a fixed-weight spiking model of the whole
 
 The plan was fixed by the tag `prereg-v1` on 2026-11-09.
 
-So far, 30 of the 100 primary rides are done. CEM seed 211 is complete on all 20 primary cells (R0 and nine rewired draws at each speed). CEM seed 212 is complete on all ten primary cells at 4.5 m/s:
+All 100 primary rides are done, each with 60 generations on the GPU. The primary outcome is the median last-generation riding time, over 5 rides for R0 and 15 for each of R1 to R3:
 
-- **4.5 m/s, seed 211, R0:** 12.79 s in the last generation (job 38263).
-- **4.5 m/s, seed 211, R1 to R3:** draws 3 to 5 ride between 10.47 and 14.65 s. 7 of the 9 rewired draws ride above R0's 12.79 s.
-- **4.0 m/s, seed 211:** R0 rides 12.74 s. The medians over three draws are R1 11.11 s, R2 8.16 s and R3 10.08 s. 1 of the 9 rewired draws rides above R0.
-- **4.5 m/s, seed 212:** R0 rides 12.45 s (job 38798). R1 to R3 draws 3 to 5 ride between 11.02 and 12.95 s. The medians over three draws are R1 12.38 s, R2 12.47 s and R3 11.28 s (seed 211: 13.72, 13.05 and 13.37 s against R0's 12.79 s). 3 of the 9 rewired draws ride above R0. Single-seed medians; they test nothing.
+| Speed | R0 | R1 | R2 | R3 |
+|---|---|---|---|---|
+| 4.5 m/s | 12.45 s | 11.72 s | 11.41 s | 11.66 s |
+| 4.0 m/s | 9.82 s | 9.75 s | 8.71 s | 9.37 s |
 
-R0 now has two of its five seeds at 4.5 m/s and one at 4.0 m/s. This tests nothing yet.
+The largest loss against R0 is 11% (R2 at 4.0 m/s). All six descriptive 95% intervals of the difference from R0 include zero. R3.5, R4 and R5 each got one ride (draw 1, CEM seed 211, 4.5 m/s, at their closed-loop scale, on the CPU): 2.71, 2.96 and 4.34 s. That is below the 5.7 s that the bike rides with no steering.
 
-Outside the primary design, R3.5, R4 and R5 each get one ride (draw 1, CEM seed 211, 4.5 m/s, at their closed-loop scale). All three are done, on the CPU: 2.71, 2.96 and 4.34 s (jobs 38371 to 38373). That is below the 5.7 s that the bike rides with no steering.
+- **Prediction 1 fails.** R1 and R2 stay within one seed-SD of R0 at 4.0 m/s, but not at 4.5 m/s (0.73 and 1.04 s below R0, against an SD of 0.64 s).
+- **Prediction 2 holds.** R3 loses 6% at 4.5 m/s and 5% at 4.0 m/s, under the 30% bound. R3.5 rides 22% of R0's time, under the 70% bound.
+- **Prediction 3 fails.** With a readout screened on its own brain, R4 rides 8.51 s in replay, longer than the 6.87 s median of random-32 readouts on R0.
+- **Prediction 4 failed** in the pre-tag pilot: R5 passes the pre-test at scale 2.0.
+- **Prediction 5's condition is not met.** R4 rides 2.96 s with the primary readout, below the 11.81 s threshold. This does not show that riding is a valid acceptance test.
 
 The Track B confirmatory scores are finished: R1 scores 0.682, R2 0.993, R3 1.000, and every rung from R3.5 up scores 0.000 to 0.056.
 
 The confirmatory Track C run is finished on all 13 confirmatory brains (one replay each, seed 211, 4.5 m/s). At the descending-neuron site, 2 or 3 neurons in screen order reach 90% of the site's roll-rate R² on R0 to R3, and 14 to 19 on R3.5, R4 and R5. Simulated jGCaMP8m keeps 35 to 60% of the spike R² at the descending site on R0 to R3 at 30 Hz (20 to 40% at the wing-motor site). On R0 to R3, a 10 µm probe centred on DNp20_R keeps about two thirds of its on-target median R² at a 10 µm miss and almost none at 25 µm; on R3.5 to R5 it carries almost nothing even on target. Track C has no preregistered prediction.
 
-[pending: medians over five CEM seeds, bootstrap intervals and the tests of predictions 1 to 3 and 5, 70 primary rides left on 2026-11-16, then the secondary design (section 5.3)]
+With the fixed readout, riding survives when cell-type wiring is kept and collapses when only input statistics are kept. The readout was chosen on the real wiring, and R4 rides longer with its own screened readout. So R4's collapse does not mean that its usable signal is gone; part of it comes from the fixed readout.
 
 ## 1. Introduction
 
@@ -73,21 +77,18 @@ Pilot rides on draws 1 and 2 began on 2026-11-05. The riding predictions are the
 
 One pilot already went against a prediction. Prediction 4, that R5 fails the pre-test at every scale, was contradicted before the tag: R5 passed weakly at 2.0. The pass gave 7 and 8 lateralised outputs against a null maximum of 4. The prediction was left as written. Since the tag, section 10 has one entry (2026-11-15), which fixed the open Track C points before any confirmatory Track C data was recorded; it changes no prediction.
 
-As of 2026-11-16, these parts are done:
+As of 2026-12-25, these parts are done:
 
 - **Confirmatory pre-test** on draws 3 to 5 (job 38261). Eight draws pass. R2 draw 3 fails on the null only and is ridden anyway, as preregistered.
-- **Primary rides at 4.5 m/s, CEM seed 211:** R0 and the nine R1 to R3 draws (jobs 38263 to 38272).
-- **Primary rides at 4.0 m/s, CEM seed 211:** R0 and the nine R1 to R3 draws (jobs 38710, 38714, 38728, 38735, 38750, 38758, 38766, 38778, 38783, 38791).
-- **Primary rides at 4.5 m/s, CEM seed 212:** R0 and the nine R1 to R3 draws (jobs 38798, 38802, 38806, 38815, 38824, 38831, 38835, 38847, 38897, 38902).
-- **Held-out replays** of all 30 of these rides.
+- **All 100 primary rides**: R0 and the nine R1 to R3 draws, at 4.5 and 4.0 m/s, CEM seeds 211 to 215 (jobs 38263 to 39540; every job id is in Appendix A).
+- **Held-out replays** of all 100 rides, four conditions each.
+- **The secondary design**: 38 rides (jobs 39545 to 40859), and prediction 3's four replays (jobs 40944 to 40950).
 - **The single rides of R3.5, R4 and R5** (jobs 38371 to 38373, CPU).
 - **The Track B confirmatory runs** (jobs 38414 to 38429).
 
 Track C has a pilot (job 38185, R0 to R3) and a confirmatory run on all 13 confirmatory brains (jobs 38854 to 38893, section 4.3).
 
-The rest of the queue runs one job at a time, as a relay. On 2026-11-11 the ledger estimated about four weeks left; the Track C links at the front of the queue added about half a day (CURRENT_NUMBERS.md, "The queue as one chain" and "Confirmatory Track C at the front of the queue").
-
-[pending: 70 primary rides: seed 212 at 4.0 m/s, and seeds 213 to 215 at both speeds; the secondary design (top-32, random-32, bypass, model-side variants); prediction 3's replays]
+The queue ran one job at a time, as a relay. An exploratory follow-up outside the preregistered test has started (section 5.3).
 
 ## 2. Methods
 
@@ -219,18 +220,7 @@ The pre-test is fly-brain `runs/pretest.py`.
 
 These replays use `tools/heldout.py` and `heldout.sbatch`, with 48 riders and 15 s. The speed conditions reuse replay seed 301.
 
-**Status on 2026-11-16.** Primary rides done so far: 30 of 100, all on the GPU.
-
-| Speed | Rides done | Jobs |
-|---|---|---|
-| 4.5 m/s, seed 211 | R0, R1 draws 3 to 5, R2 draws 3 to 5, R3 draws 3 to 5 | 38263 to 38272 |
-| 4.0 m/s, seed 211 | R0, R1 draws 3 to 5, R2 draws 3 to 5, R3 draws 3 to 5 | 38710, 38714, 38728, 38735, 38750, 38758, 38766, 38778, 38783, 38791 |
-| 4.5 m/s, seed 212 | R0, R1 draws 3 to 5, R2 draws 3 to 5, R3 draws 3 to 5 | 38798, 38802, 38806, 38815, 38824, 38831, 38835, 38847, 38897, 38902 |
-
-- All 30 of these rides also have their held-out replays (the last, R3 draw 5 seed 212, was job 38907).
-- The single rides of R3.5, R4 and R5 are done. They ran on the CPU (jobs 38371 to 38373) because the GPUs were taken.
-- [pending: seed 212 on every primary cell at 4.0 m/s, and seeds 213 to 215 on every primary cell at both speeds (70 rides); these fill the medians, the seed-SD and the bootstrap CI.]
-- [pending: the secondary design.]
+**Status.** All 100 primary rides ran on the GPU to 60 generations, and all have their held-out replays. The 38 secondary rides are also done, on the GPU. The single rides of R3.5, R4 and R5 ran on the CPU (jobs 38371 to 38373) because the GPUs were taken. Results are in section 3.
 
 ### 2.5 Track B: decoder-free predictions
 
@@ -296,9 +286,7 @@ These are the predictions of preregistration section 8, in substance.
 4. **P4.** R5 fails the pre-test at every scale.
 5. **P5.** If R4's single ride at 4.5 m/s, at its own calibration, rides as well as R0 with the primary readout, then closed-loop riding is not a valid acceptance test and Track B becomes the headline result. "As well as R0" means at or above R0's primary outcome minus one seed-SD. If it does not, that does not show riding is valid, because the list was chosen on R0.
 
-**Status.** No prediction has been tested yet.
-- P1, P2 and P5 need R0's median and seed-SD over five CEM seeds. R0 has two seeds at 4.5 m/s (211 and 212) and one at 4.0 m/s (211). [pending: R0 seeds 213 to 215 at 4.5 m/s and 212 to 215 at 4.0 m/s, and the rewired rides of the same seeds.]
-- P3 needs the secondary top-32 and random-32 rides and their replays. [pending: secondary design and prediction 3's four replays.]
+**Status.** All five have an outcome; section 3.5 gives them.
 - P4: the pilot pre-test on draw 1, run before the tag, found R5 passing at 2.0. Before the tag it was decided to keep P4 as written and report it as failed (section 9a, point 4).
 - R3.5, R4 and R5 are tested on draw 1, which the pilots used. So P3, P5 and the R3.5 clause of P2 are not tested on a new draw.
 
@@ -317,7 +305,7 @@ These are the predictions of preregistration section 8, in substance.
 - Each pass works out what is left from results on disk. A ride stopped by the cap is queued again and resumes.
 - The list held 225 links: 128 rides and 97 replays.
 - The rides and their order are unchanged, so this is not a deviation from the preregistration.
-- It roughly doubles the time left, to about four weeks.
+- It roughly doubled the time left, to an estimated four weeks. The last primary ride finished on 2026-12-03 and the last secondary ride on 2026-12-11.
 
 ## 3. Results: Track A, riding
 
@@ -374,151 +362,161 @@ Every other pilot is within one three-seed SD of R0.
 
 **R4.** R4 did not learn to ride. Its riding time stayed below the hands-off floor, and no rider finished.
 
-### 3.3 Confirmatory rides so far
+### 3.3 Confirmatory rides
 
-The confirmatory rides run 60 generations each. So far they use CEM seeds 211 and 212. The table gives last-generation values (`results/rungs/conf_*/v*_s21*/cem.json`; `CURRENT_NUMBERS.md`, "Confirmatory rides so far" and "CEM seed 212 at 4.5 m/s (from 2026-11-14)").
+All 100 primary rides are done: 60 generations each, on the GPU, CEM seeds 211 to 215. Every value below is a last-generation mean riding time in seconds, over 48 riders. Appendix A lists every ride with its job, finish fraction and lane-filter gain. No run is excluded and no stall criterion is applied (preregistration section 9a, point 8).
 
-| Rung | Draw | Seed | Speed (m/s) | Job | Device | Riding time (s) | Finished |
-|---|---|---|---|---|---|---|---|
-| R0 | — | 211 | 4.5 | 38263 | GPU | 12.79 | 62% |
-| R1 | 3 | 211 | 4.5 | 38264 | GPU | 14.65 | 85% |
-| R1 | 4 | 211 | 4.5 | 38265 | GPU | 13.72 | 71% |
-| R1 | 5 | 211 | 4.5 | 38266 | GPU | 10.47 | 42% |
-| R2 | 3 (failed the pre-test null) | 211 | 4.5 | 38267 | GPU | 12.02 | 44% |
-| R2 | 4 | 211 | 4.5 | 38268 | GPU | 13.05 | 71% |
-| R2 | 5 | 211 | 4.5 | 38269 | GPU | 13.26 | 71% |
-| R3 | 3 | 211 | 4.5 | 38270 | GPU | 13.19 | 60% |
-| R3 | 4 | 211 | 4.5 | 38271 | GPU | 13.37 | 69% |
-| R3 | 5 | 211 | 4.5 | 38272 | GPU | 13.54 | 75% |
-| R0 | — | 211 | 4.0 | 38710 | GPU | 12.74 | 60% |
-| R1 | 3 | 211 | 4.0 | 38714 | GPU | 13.23 | 73% |
-| R1 | 4 | 211 | 4.0 | 38728 | GPU | 9.35 | 21% |
-| R1 | 5 | 211 | 4.0 | 38735 | GPU | 11.11 | 29% |
-| R2 | 3 | 211 | 4.0 | 38750 | GPU | 8.16 | 13% |
-| R2 | 4 | 211 | 4.0 | 38758 | GPU | 11.57 | 46% |
-| R2 | 5 | 211 | 4.0 | 38766 | GPU | 7.92 | 8% |
-| R3 | 3 | 211 | 4.0 | 38778 | GPU | 10.08 | 27% |
-| R3 | 4 | 211 | 4.0 | 38783 | GPU | 8.77 | 2% |
-| R3 | 5 | 211 | 4.0 | 38791 | GPU | 10.37 | 25% |
-| R0 | — | 212 | 4.5 | 38798 | GPU | 12.45 | 52% |
-| R1 | 3 | 212 | 4.5 | 38802 | GPU | 12.38 | 73% |
-| R1 | 4 | 212 | 4.5 | 38806 | GPU | 12.95 | 60% |
-| R1 | 5 | 212 | 4.5 | 38815 | GPU | 11.23 | 38% |
-| R2 | 3 (failed the pre-test null) | 212 | 4.5 | 38824 | GPU | 12.77 | 60% |
-| R2 | 4 | 212 | 4.5 | 38831 | GPU | 12.47 | 58% |
-| R2 | 5 | 212 | 4.5 | 38835 | GPU | 11.02 | 48% |
-| R3 | 3 | 212 | 4.5 | 38847 | GPU | 11.66 | 40% |
-| R3 | 4 | 212 | 4.5 | 38897 | GPU | 11.28 | 35% |
-| R3 | 5 | 212 | 4.5 | 38902 | GPU | 11.25 | 38% |
-| R3.5 | 1, scale 0.47 | 211 | 4.5 | 38371 | CPU | 2.71 | 0% |
-| R4 | 1, scale 1.2 | 211 | 4.5 | 38372 | CPU | 2.96 | 0% |
-| R5 | 1, scale 2.0 | 211 | 4.5 | 38373 | CPU | 4.34 | 0% |
+| Speed (m/s) | Rung | Draw | Seed 211 | Seed 212 | Seed 213 | Seed 214 | Seed 215 | Median |
+|---|---|---|---|---|---|---|---|---|
+| 4.5 | R0 | — | 12.79 | 12.45 | 11.88 | 12.91 | 11.38 | 12.45 |
+| 4.5 | R1 | 3 | 14.65 | 12.38 | 14.12 | 13.63 | 11.72 | 13.63 |
+| 4.5 | R1 | 4 | 13.72 | 12.95 | 11.61 | 9.91 | 11.06 | 11.61 |
+| 4.5 | R1 | 5 | 10.47 | 11.23 | 9.81 | 11.94 | 10.19 | 10.47 |
+| 4.5 | R2 | 3 | 12.02 | 12.77 | 10.49 | 11.29 | 9.07 | 11.29 |
+| 4.5 | R2 | 4 | 13.05 | 12.47 | 10.63 | 11.68 | 11.41 | 11.68 |
+| 4.5 | R2 | 5 | 13.26 | 11.02 | 11.92 | 10.68 | 9.28 | 11.02 |
+| 4.5 | R3 | 3 | 13.19 | 11.66 | 11.48 | 13.10 | 12.51 | 12.51 |
+| 4.5 | R3 | 4 | 13.37 | 11.28 | 10.98 | 12.87 | 10.63 | 11.28 |
+| 4.5 | R3 | 5 | 13.54 | 11.25 | 10.59 | 13.23 | 11.55 | 11.55 |
+| 4.0 | R0 | — | 12.74 | 8.17 | 9.82 | 11.29 | 8.11 | 9.82 |
+| 4.0 | R1 | 3 | 13.23 | 11.65 | 11.33 | 13.00 | 9.68 | 11.65 |
+| 4.0 | R1 | 4 | 9.35 | 10.29 | 10.43 | 9.75 | 8.37 | 9.75 |
+| 4.0 | R1 | 5 | 11.11 | 8.05 | 9.30 | 8.77 | 7.51 | 8.77 |
+| 4.0 | R2 | 3 | 8.16 | 8.36 | 9.19 | 8.71 | 6.53 | 8.36 |
+| 4.0 | R2 | 4 | 11.57 | 8.49 | 12.52 | 8.09 | 9.61 | 9.61 |
+| 4.0 | R2 | 5 | 7.92 | 9.13 | 10.65 | 10.40 | 7.49 | 9.13 |
+| 4.0 | R3 | 3 | 10.08 | 8.60 | 8.18 | 10.73 | 7.25 | 8.60 |
+| 4.0 | R3 | 4 | 8.77 | 9.09 | 11.07 | 10.99 | 8.03 | 9.09 |
+| 4.0 | R3 | 5 | 10.37 | 9.37 | 10.96 | 10.97 | 7.44 | 10.37 |
 
-**R3.5, R4 and R5.** These rungs had to ride on the CPU because the GPUs were taken. The preregistration allows this, provided the rides are reported as CPU runs. Each of the three single rides ends below the 5.7 s hands-off floor, and none finishes a rider in its last generation. Over the last five generations, R4 rode 2.49 s and R5 rode 4.21 s.
+R2 draw 3 failed the pre-test on the null and is kept in the medians, as preregistered.
 
-**R1 at 4.0 m/s.**
-- Draw 4 (9.35 s) was still climbing at the end of the search: 9.1 s at generation 50 and 9.3 s at generation 59. Its lane-filter weight is −0.07.
-- Draw 5 (11.11 s) was also still rising at the end. Its lane-filter weight is −0.03.
-- R0's own 4.0 m/s ride ends with a lane weight near zero (+0.01) and still rides 12.74 s. At this speed, therefore, a near-zero lane weight does not mark a stalled search.
-- The median over R1's three draws at 4.0 m/s is 11.11 s, against R0's 12.74 s.
+**Primary outcome.** The median is over all of a rung's rides at that speed. The interval is the preregistered bootstrap (section 2.4) and is descriptive.
 
-At 4.5 m/s with seed 211, the median over R1's three draws is 13.72 s.
+| Speed (m/s) | Rung | Rides | Median (s) | Range (s) | Minus R0 (s) | 95% interval (s) | Riders finishing, median | Generations to half of R0, median (range) |
+|---|---|---|---|---|---|---|---|---|
+| 4.5 | R0 | 5 | 12.45 | 11.38 to 12.91 | — | — | 52% | 8 (7 to 9) |
+| 4.5 | R1 | 15 | 11.72 | 9.81 to 14.65 | −0.73 | −2.32 to +1.75 | 48% | 9 (6 to 14) |
+| 4.5 | R2 | 15 | 11.41 | 9.07 to 13.26 | −1.04 | −2.11 to +0.26 | 44% | 8 (6 to 12) |
+| 4.5 | R3 | 15 | 11.66 | 10.59 to 13.54 | −0.79 | −1.20 to +0.63 | 50% | 6 (6 to 11) |
+| 4.0 | R0 | 5 | 9.82 | 8.11 to 12.74 | — | — | 25% | 8 (7 to 14) |
+| 4.0 | R1 | 15 | 9.75 | 7.51 to 13.23 | −0.08 | −2.51 to +3.49 | 25% | 10 (7 to 18) |
+| 4.0 | R2 | 15 | 8.71 | 6.53 to 12.52 | −1.12 | −4.58 to +1.50 | 13% | 9 (6 to 14) |
+| 4.0 | R3 | 15 | 9.37 | 7.25 to 11.07 | −0.46 | −2.66 to +1.20 | 19% | 11 (5 to 19) |
 
-**R2 and R3 at 4.0 m/s.**
-- R2's three draws ride 8.16, 11.57 and 7.92 s (median 8.16 s), against 12.02, 13.05 and 13.26 s for the same draws at 4.5 m/s.
-- Draws 3 and 5 flattened near 8 s from generation 40 on. Draw 4 rose to about 10.5 s by generation 45 and held near there (last five generations 10.66 s); its last generation, 11.57 s, is its highest.
-- Lane-filter weights: −0.02, −0.18 and −0.04 for draws 3 to 5. As noted above, a near-zero lane weight does not by itself mark a stalled search at this speed.
-- R3 draw 3 rides 10.08 s (13.19 s at 4.5 m/s); it reached 10.1 s by generation 50 and held there. Lane weight −0.05.
-- R3 draw 4 rides 8.77 s, with 1 of 48 riders finishing (13.37 s at 4.5 m/s). Its last generation is its highest (last five generations 8.34 s). Its lane weight, +0.10, is the only clearly positive one among the 4.0 m/s rides.
-- R3 draw 5 rides 10.37 s (13.54 s at 4.5 m/s). It reached 11.45 s at generation 56 and ended lower (last five generations 10.74 s). Lane weight −0.10.
-- R3's three draws at 4.0 m/s ride 10.08, 8.77 and 10.37 s (median 10.08 s).
-- So at 4.0 m/s 1 of 9 rewired draws rides above R0's single seed (R1 draw 3), while at 4.5 m/s 7 of 9 do with seed 211 and 3 of 9 with seed 212 (one of those, R2 draw 4, by 0.02 s). Every rewired median at 4.0 m/s is below R0's single ride. R0's 4.0 m/s value is itself its last-generation high (last five generations 11.77 s). One R0 seed at this speed cannot say whether these gaps are larger than R0's own seed-to-seed spread.
+- **Every R1 to R3 median is below R0's, but by little.** The losses are 6%, 8% and 6% at 4.5 m/s and 1%, 11% and 5% at 4.0 m/s, for R1, R2 and R3. All six intervals include zero, so these rides do not establish a loss on any rung. R2 at 4.5 m/s is the closest call: its upper limit moves between +0.03 and +0.26 s with the random stream of the bootstrap. They do not establish equality either: most intervals reach 2 s or more below R0.
+- **R1 to R3 do not order by how much wiring they change.** R3 replaces about 60% of the connections, yet its medians are above those of R2, which keeps every connection.
+- **Rewiring draws differ.** R1's draw medians at 4.5 m/s run from 10.47 s (draw 5) to 13.63 s (draw 3), and draw 3 is above R0's median.
+- **Seeds matter more at 4.0 m/s.** R0's five seeds span 8.11 to 12.74 s there (SD 2.01 s), against 11.38 to 12.91 s at 4.5 m/s (SD 0.64 s).
+- **Early single-seed results were misleading.** With seed 211 alone, 7 of 9 rewired draws rode above R0 at 4.5 m/s and 1 of 9 did at 4.0 m/s. Over all five seeds, neither pattern describes the medians.
 
-**CEM seed 212 at 4.5 m/s.** With seed 211 done on all 20 primary cells, the queue moved to seed 212 on 2026-11-14. Seed 212 is now done on all ten primary cells at 4.5 m/s.
-- R0 seed 212 rides 12.45 s, 52% finishing (last five generations 11.36 s), against 12.79 s for seed 211. R0 now has two of its five seeds at 4.5 m/s.
-- On the same draws, seed 212 and seed 211 (in brackets) ride: R1 draw 3 12.38 (14.65), draw 4 12.95 (13.72), draw 5 11.23 (10.47); R2 draw 3 12.77 (12.02), draw 4 12.47 (13.05), draw 5 11.02 (13.26); R3 draw 3 11.66 (13.19), draw 4 11.28 (13.37), draw 5 11.25 (13.54).
-- The medians over three draws with seed 212 are R1 12.38 s, R2 12.47 s and R3 11.28 s, against R0's 12.45 s. With seed 211 they were R1 13.72 s, R2 13.05 s and R3 13.37 s, against R0's 12.79 s. These are single-seed medians and test nothing.
-- So the same draw can move by more than 2 s between two seeds (R3 draw 5 by 2.28 s, just ahead of R1 draw 3's 2.28 s unrounded, 2.282 against 2.276; R2 draw 5 by 2.24 s; R3 draw 4 by 2.09 s), in either direction. R0 moved by 0.34 s. One pair of seeds per cell says nothing about seed-to-seed spread; R0's pilot three-seed SD was 1.42 s.
-- Seed 212 lane weights run from −0.06 (R2 draw 5) to −0.18 (R1 draw 3, R2 draw 4); R0's is −0.10, R3 draw 4's −0.11 and R3 draw 5's −0.15. None is as close to zero as the two stalled pilots (+0.011, +0.003), though R2 draw 5's −0.06 is below the range of the non-stalled pilots.
-- R3 draw 4 seed 212 (job 38897, 289 min) rides 11.28 s, with 17 of 48 riders finishing (last five generations 10.50 s). It was at 7.13 s at generation 10 (8.07 s at generation 9) and 8.64 s at generation 20 (9.19 s at generation 16), then moved between 8.45 and 10.89 s from generation 25 to 58. Its last generation, 11.28 s, is its highest.
-- R3 draw 5 seed 212 (job 38902, 287 min) rides 11.25 s, with 18 of 48 riders finishing (last five generations 11.63 s), against 13.54 s with seed 211. It rode 9.91 s at generation 20 and reached its best, 12.86 s, at generation 44. From generation 25 to 58 it moved between 10.35 and 12.86 s, so its last generation is below its last-five mean. Its lane-filter weight is −0.15. Its held-out replays ran as job 38907.
-- Eight of the ten seed-212 searches reached their best generation before the last one; only R2 draw 3 and R3 draw 4 end at their best. Six end below the mean of their last five generations: R1 draw 3 (13.62 s against 12.38 s), R1 draw 5 (11.26 against 11.23), R2 draw 4 (12.96 against 12.47), R2 draw 5 (11.28 against 11.02), R3 draw 3 (12.36 against 11.66) and R3 draw 5 (11.63 against 11.25).
-- 3 of the 9 rewired seed-212 rides end above R0's seed-212 ride (R1 draw 4, R2 draws 3 and 4). The other six end 0.07 to 1.43 s below it; the lowest is R2 draw 5 (11.02 s).
-- Two R0 seeds at one speed still cannot give the seed-SD that the predictions use.
+**R3.5, R4 and R5.** Each has one ride with the primary readout, on the CPU, on draw 1 with CEM seed 211 at 4.5 m/s:
+
+| Rung | Scale | Job | Riding time (s) | Finished |
+|---|---|---|---|---|
+| R3.5 | 0.47 | 38371 | 2.71 | 0% |
+| R4 | 1.2 | 38372 | 2.96 | 0% |
+| R5 | 2.0 | 38373 | 4.34 | 0% |
+
+All three end below the 5.7 s hands-off floor. The preregistration allows CPU rides, provided they are reported as such.
 
 ### 3.4 Held-out replays
 
-Each finished primary run's final mean decoder is replayed with 48 riders for 15 s on the CPU. All 30 finished rides have their replays. The replays used unseen gust seeds 301 and 302, and the training speed plus and minus 0.5 m/s. Section 5 makes these replays descriptive. No prediction uses them.
+Each primary ride's final mean decoder is replayed with 48 riders for 15 s on the CPU: with unseen gust seeds 301 and 302, and at the training speed plus and minus 0.5 m/s. These replays are descriptive, and no prediction uses them. All 400 are done.
 
-Riding time is in seconds, with riders finished out of 48 in brackets. For rides trained at 4.0 m/s, the "+0.5" column is 4.5 m/s and the "−0.5" column is 3.5 m/s.
+Each cell gives the median riding time over the rung's decoders, then the share of all riders that finish / leave the road / fall. Per-ride values are in Appendix A.
 
-Rows without a seed are seed 211.
+| Trained at (m/s) | Rung | Replays per condition | gust301 | gust302 | +0.5 m/s | −0.5 m/s |
+|---|---|---|---|---|---|---|
+| 4.5 | R0 | 5 | 14.06 (78 / 21 / 1%) | 14.19 (80 / 19 / 1%) | 13.10 (50 / 50 / 0%) | 7.84 (2 / 45 / 52%) |
+| 4.5 | R1 | 15 | 14.52 (83 / 16 / 1%) | 14.56 (83 / 16 / 1%) | 12.52 (60 / 40 / 0%) | 7.66 (7 / 37 / 56%) |
+| 4.5 | R2 | 15 | 13.64 (72 / 25 / 3%) | 13.74 (73 / 24 / 3%) | 12.77 (59 / 41 / 0%) | 8.55 (7 / 30 / 62%) |
+| 4.5 | R3 | 15 | 13.87 (76 / 22 / 2%) | 14.07 (74 / 23 / 2%) | 12.35 (49 / 51 / 0%) | 7.93 (5 / 39 / 56%) |
+| 4.0 | R0 | 5 | 12.90 (54 / 41 / 5%) | 12.54 (55 / 40 / 5%) | 11.27 (40 / 60 / 0%) | 7.33 (2 / 48 / 50%) |
+| 4.0 | R1 | 15 | 12.74 (55 / 38 / 7%) | 12.85 (55 / 39 / 7%) | 10.46 (34 / 66 / 0%) | 6.80 (3 / 36 / 62%) |
+| 4.0 | R2 | 15 | 11.04 (35 / 57 / 7%) | 10.60 (35 / 57 / 8%) | 9.19 (28 / 72 / 0%) | 7.47 (1 / 52 / 47%) |
+| 4.0 | R3 | 15 | 10.99 (40 / 45 / 14%) | 11.67 (41 / 47 / 12%) | 10.19 (32 / 68 / 0%) | 6.65 (0 / 44 / 56%) |
 
-| Ride | Job | gust301 | gust302 | +0.5 m/s | −0.5 m/s |
-|---|---|---|---|---|---|
-| R0, 4.5 m/s | 38413, 38436 | 14.05 (38) | 14.80 (46) | 13.10 (28) | 7.77 (0) |
-| R1 draw 3, 4.5 m/s | 38437 | 14.75 (44) | 15.00 (48) | 14.61 (42) | 12.71 (24) |
-| R1 draw 4, 4.5 m/s | 38438 | 14.89 (46) | 14.84 (47) | 14.45 (42) | 11.43 (10) |
-| R1 draw 5, 4.5 m/s | 38442 | 13.56 (36) | 13.87 (41) | 10.10 (17) | 7.85 (0) |
-| R2 draw 3, 4.5 m/s | 38445 | 11.92 (26) | 11.99 (24) | 12.13 (27) | 8.89 (4) |
-| R2 draw 4, 4.5 m/s | 38455 | 15.00 (48) | 14.63 (44) | 14.32 (42) | 12.31 (18) |
-| R2 draw 5, 4.5 m/s | 38456 | 14.21 (41) | 14.46 (42) | 11.08 (19) | 8.76 (4) |
-| R3 draw 3, 4.5 m/s | 38691 | 14.07 (33) | 14.15 (34) | 10.99 (15) | 10.50 (9) |
-| R3 draw 4, 4.5 m/s | 38706 | 13.87 (34) | 13.05 (30) | 11.42 (17) | 7.19 (0) |
-| R3 draw 5, 4.5 m/s | 38708 | 14.54 (43) | 14.40 (39) | 9.35 (14) | 11.52 (10) |
-| R0, 4.0 m/s | 38712 | 14.21 (40) | 14.73 (44) | 12.78 (32) | 9.27 (4) |
-| R1 draw 3, 4.0 m/s | 38726 | 14.88 (47) | 14.42 (42) | 14.52 (42) | 9.31 (4) |
-| R1 draw 4, 4.0 m/s | 38731 | 10.89 (15) | 10.54 (12) | 9.18 (7) | 7.79 (0) |
-| R1 draw 5, 4.0 m/s | 38743 | 12.74 (32) | 12.55 (30) | 7.06 (3) | 7.37 (2) |
-| R2 draw 3, 4.0 m/s | 38753 | 11.04 (15) | 9.78 (8) | 9.97 (15) | 6.95 (0) |
-| R2 draw 4, 4.0 m/s | 38764 | 13.60 (35) | 12.64 (33) | 11.53 (23) | 7.27 (2) |
-| R2 draw 5, 4.0 m/s | 38776 | 10.51 (9) | 10.45 (9) | 9.19 (6) | 7.72 (0) |
-| R3 draw 3, 4.0 m/s | 38780 | 10.99 (20) | 11.67 (23) | 7.29 (4) | 6.65 (0) |
-| R3 draw 4, 4.0 m/s | 38789 | 9.65 (0) | 9.26 (2) | 9.87 (10) | 6.81 (0) |
-| R3 draw 5, 4.0 m/s | 38795 | 13.57 (34) | 13.75 (32) | 14.03 (33) | 7.19 (0) |
-| R0 seed 212, 4.5 m/s | 38800 | 13.77 (33) | 13.02 (30) | 11.56 (13) | 7.84 (0) |
-| R1 draw 3 seed 212, 4.5 m/s | 38804 | 14.90 (47) | 15.00 (48) | 14.66 (42) | 5.17 (1) |
-| R1 draw 4 seed 212, 4.5 m/s | 38813 | 14.94 (47) | 14.88 (46) | 14.54 (42) | 8.91 (1) |
-| R1 draw 5 seed 212, 4.5 m/s | 38822 | 13.66 (36) | 12.66 (31) | 11.12 (25) | 7.57 (1) |
-| R2 draw 3 seed 212, 4.5 m/s | 38829 | 13.64 (35) | 13.57 (39) | 10.60 (21) | 8.56 (2) |
-| R2 draw 4 seed 212, 4.5 m/s | 38833 | 14.92 (47) | 14.34 (43) | 14.91 (46) | 7.01 (1) |
-| R2 draw 5 seed 212, 4.5 m/s | 38845 | 14.50 (44) | 14.41 (41) | 12.77 (30) | 5.40 (0) |
-| R3 draw 3 seed 212, 4.5 m/s | 38895 | 13.58 (31) | 13.26 (34) | 12.35 (21) | 8.44 (2) |
-| R3 draw 4 seed 212, 4.5 m/s | 38899 | 13.77 (36) | 13.48 (36) | 12.71 (26) | 5.20 (0) |
-| R3 draw 5 seed 212, 4.5 m/s | 38907 | 14.64 (44) | 14.35 (38) | 14.17 (39) | 7.44 (0) |
+- **Unseen gusts do not shorten the rides.** Riding times are at or above the last-generation values on every rung. The two are not directly comparable: the last generation averages 48 different candidate decoders, while a replay runs the single mean decoder on all 48 riders.
+- **Slowing down costs the most on every rung.** At 0.5 m/s below the training speed, 0 to 7% of riders finish, and about half or more fall.
+- **Speeding up costs lane keeping, not balance.** At 0.5 m/s above the training speed almost nobody falls, but 40 to 72% of riders leave the road. For decoders trained at 4.5 m/s, that test speed (5.0 m/s) is inside the self-stable range.
+- **At 4.0 m/s, R2 and R3 decoders hold up less well than R0's under new gusts:** 35 to 41% of their riders finish, against 54 to 55% for R0 and 55% for R1.
 
-What the replays show:
-- **Unseen gusts cost little** for most decoders. With seed 212, 30 to 48 of 48 riders finish under new gusts (all ten seed-212 decoders).
-- **Slowing down costs the most.**
-  - At 4.0 m/s, R0's seed-211 4.5 m/s decoder finishes no rider, and 35 of 48 fall.
-  - At the same speed, the falls out of 48 for the seed-211 decoders are 26, 29 and 32 for R2's draws, 10, 12 and 23 for R3's, and 14, 1 and 15 for R1's.
-  - R1 and R3 lose more riders off the road there (R1: 10, 37, 33; R3: 29, 36, 15) than R0 (13) and R2 (18, 1, 12).
-  - With seed 212, 0 to 2 riders finish at 4.0 m/s on every seed-212 decoder (all ten). R3 draw 3's has 24 fall and 22 leave the road, and R3 draw 4's and R3 draw 5's each have 33 fall and 15 leave the road. R0's seed-212 decoder has 27 riders fall and 21 leave the road. R1 draw 3's has 47 fall (5.17 s) and R2 draw 5's has 39 fall (5.40 s).
-- **Sped up to 5.0 m/s, R0's seed-212 decoder loses 35 riders off the road.** That is more than any of the nine seed-212 rewired decoders (2 to 27; R3 draw 3's loses 27, R3 draw 4's 22, R3 draw 5's 9). With seed 211, R0's decoder lost 20 at 5.0 m/s, against 6 to 34 for the rewired ones, so this is one replay of one decoder, not a pattern.
-- **Sped up to 4.5 m/s, several 4.0 m/s decoders lose the lane.** 41 to 45 of 48 riders leave the road for R1 draw 4 (job 38731), R1 draw 5 (job 38743), R2 draw 5 (job 38776) and R3 draw 3 (job 38780), 38 for R3 draw 4 (job 38789) and 33 for R2 draw 3 (job 38753). No 4.0 m/s decoder, R0's included, has a rider fall at 4.5 m/s.
-- **Some 4.0 m/s decoders also lose the lane under new gusts.** For R2 draws 3 and 5, 32 to 37 of 48 riders leave the road, and only 8 to 15 finish. R3 draw 4 has the fewest finishers under new gusts of any decoder so far: 47 and 44 leave the road, and only 0 and 2 finish. R3 draw 5 holds better (34 and 32 finish).
-- **R0's 4.0 m/s decoder** loses most riders to falls at 3.5 m/s (28 fall), as R0's 4.5 m/s decoder does at 4.0 m/s. At 3.5 m/s, R2 draw 5 is similar (32 fall), while R2 draw 3 (34 leave the road, 14 fall), R2 draw 4 (27 and 19), R3 draw 3 (28 and 20), R3 draw 4 (38 and 10) and R3 draw 5 (29 and 19) lose more riders off the road than to falls.
+Section 5 of the preregistration gives held-out tests to the primary rides only, so R3.5, R4 and R5 have none.
 
-Section 5 gives held-out tests to the primary runs only. R3.5, R4 and R5 therefore get none.
+### 3.5 Outcomes of the predictions
 
-### 3.5 What can and cannot be concluded yet
+Predictions are decided on the point medians, as preregistered. The intervals play no part.
 
-**No preregistered Track A prediction has been tested.** No prediction is tested until R0 has five seeds at a speed. CEM seed 211 is done on every primary cell at both speeds. Seed 212 is done on all ten primary cells at 4.5 m/s. So R0 has two seeds at 4.5 m/s (12.79 and 12.45 s) and one at 4.0 m/s (12.74 s). R3.5, R4 and R5 have their single 4.5 m/s ride.
+| Prediction | Test | Result | Outcome |
+|---|---|---|---|
+| 1. R1 and R2 within one seed-SD of R0 at both speeds | R1, 4.5 m/s | 0.73 s apart, SD 0.64 s | fails |
+| | R2, 4.5 m/s | 1.04 s apart, SD 0.64 s | fails |
+| | R1, 4.0 m/s | 0.08 s apart, SD 2.01 s | holds |
+| | R2, 4.0 m/s | 1.12 s apart, SD 2.01 s | holds |
+| | **All four required** | | **fails** |
+| 2. The break lies between R3 and R3.5 | R3 loses under 30%, 4.5 m/s | loses 6.3% | holds |
+| | R3 loses under 30%, 4.0 m/s | loses 4.7% | holds |
+| | R3.5 below 70% of R0, 4.5 m/s | 2.71 s, 22% of R0 (bound 8.72 s) | holds |
+| | **All three required** | | **holds** |
+| 3. R4 with its own top-32 readout rides no better than random-32 on R0 | replay, seed 201 | R4 8.51 s; random-32 4.39, 8.46 and 6.87 s, median 6.87 s | **fails** |
+| 4. R5 fails the pre-test at every scale | pre-test, draw 1 (pilot) | passes at 2.0, weakly | **fails** |
+| 5. If R4 rides as well as R0, riding is not a valid test | R4 at or above 11.81 s | 2.96 s | **condition not met** |
 
-- **Prediction 1 (R1 and R2 within one seed-SD of R0).** This needs the SD of R0's five last-generation means at each speed. R0 has two confirmatory seeds at 4.5 m/s and one at 4.0 m/s, so the SD does not exist yet.
-  - At 4.5 m/s, R1's draws ride 14.65, 13.72 and 10.47 s with seed 211 and 12.38, 12.95 and 11.23 s with seed 212. R2's ride 12.02, 13.05 and 13.26 s, and 12.77, 12.47 and 11.02 s. R0 rides 12.79 and 12.45 s. Per seed, the medians are R1 13.72 and 12.38 s and R2 13.05 and 12.47 s.
-  - At 4.0 m/s, with seed 211 only, the medians are R1 11.11 s and R2 8.16 s, against R0's 12.74 s.
-  - These are facts about single seeds. They say nothing yet about prediction 1.
-  - The pilots' three-seed R0 SD (1.42 s) does not substitute for the confirmatory SD.
-  - [pending: R0 CEM seeds 213–215 at 4.5 m/s and 212–215 at 4.0 m/s; R1 and R2 seeds 213–215 at 4.5 m/s and 212–215 at 4.0 m/s, draws 3–5]
-- **Prediction 2, R3 clause (R3 loses under 30% of R0's riding time at each speed).** With seed 211, R3's three draws at 4.5 m/s (13.19, 13.37 and 13.54 s) all ride above R0's first seed; their median (13.37 s) is 5% above R0's seed-211 ride. With seed 212, R3's three draws ride 11.66, 11.28 and 11.25 s (median 11.28 s), all below both R0 seeds; the median is 9% below R0's seed-212 ride. At 4.0 m/s, R3's three draws ride 10.08, 8.77 and 10.37 s (median 10.08 s), 21% below R0's single 4.0 m/s ride. This tests nothing until R0 has five seeds. [pending: R0's five seeds at each speed; R3 seed 212 on draws 3–5 at 4.0 m/s; R3 seeds 213–215]
-- **Prediction 2, transition clause (R3.5's one ride below 70% of R0's primary outcome at 4.5 m/s).** R3.5's ride (2.71 s) is 21% of R0's seed-211 ride and 22% of its seed-212 ride. The test compares it with R0's median over five seeds, which does not exist yet. [pending: R0 seeds 213–215 at 4.5 m/s]
-- **Prediction 5 (does R4 at its own calibration ride as well as R0?).** R4's single ride is 2.96 s (2.49 s over its last five generations). That is 23% of R0's seed-211 ride and 24% of its seed-212 ride. The ledger states the condition's status as follows: unless R0's five seeds come out very differently, R4 does not ride as well as R0, and prediction 5's condition is not met. The formal decision uses R0's primary outcome minus one seed-SD. [pending: R0 seeds 213–215 at 4.5 m/s; R4's top-32 plus lane ride, reported next to it]
-- **Below the hands-off floor.** R3.5 (2.71 s), R4 (2.96 s) and R5 (4.34 s) all ride below the 5.7 s floor at 4.5 m/s. With the hand-picked readout, a searched decoder on these brains does worse than no steering. The list of cells this readout reads was chosen on R0. So on its own, this result does not show that these rungs carry no usable signal (section 5). The secondary readout is there for that question. [pending: secondary design, after the primary design]
-- **Prediction 3 (R4 against random-32 on R0).** This uses the secondary readout. None of its rides has run yet. [pending: R4 top-32 plus lane, and R0 random-32 plus lane with `READOUT_SEED` 0–2]
-- **Bootstrap CIs and generations-to-half-of-R0.** These need the full set of seeds. [pending: primary design complete]
+- **Prediction 1.** Realistic mapping errors cost slightly more than R0's seed-to-seed spread at 4.5 m/s. At 4.0 m/s the prediction holds mainly because R0's own spread is three times larger, so that half is a weak test. An SD from five seeds is itself imprecise.
+- **Prediction 2.** This is the clearest result: with the fixed readout, keeping cell-type wiring keeps the behaviour, and keeping only each neuron's input statistics loses it. The R3.5 clause rests on one ride of one draw that the pilots had used.
+- **Prediction 3.** R4's degree-preserving wiring carries enough signal to ride longer than a typical random readout of the real brain. The margin over the best random draw is only 0.04 s, and R4 has one ride and one draw, so this is weak evidence.
+- **Prediction 5.** Because the condition is not met, Track B does not become the headline result. As preregistered, this does not show that riding is a valid acceptance test, because the readout was chosen on R0. R4's top-32 ride bears on that question: 7.12 s in the last generation, against 2.96 s with the primary readout and a 9.21 s median for R0's own top-32 rides. A readout screened on R4 recovers much of the gap.
 
-The rides run one at a time as a relay queue (`tools/submit_serial.py --next`). 70 primary rides are left on 2026-11-16 (section 5.3). Section 10 of the preregistration has one entry (2026-11-15); it concerns Track C only and changes nothing in Track A.
+### 3.6 Secondary design
+
+These 38 rides are secondary, and only prediction 3 uses any of them. All ran at 4.5 m/s unless stated, 60 generations, on the GPU. Values are last-generation means, so prediction 3's replayed values above differ from them.
+
+| Ride | Seed | Job | Riding time (s) | Riders finishing |
+|---|---|---|---|---|
+| R0 top-32 | 211 | 39545 | 8.81 | 8% |
+| R0 top-32 | 212 | 39564 | 7.61 | 2% |
+| R0 top-32 | 213 | 39578 | 9.50 | 25% |
+| R0 top-32 | 214 | 39588 | 9.22 | 6% |
+| R0 top-32 | 215 | 39595 | 9.21 | 13% |
+| R1 draw 3 top-32 | 211 | 39633 | 11.06 | 40% |
+| R1 draw 4 top-32 | 211 | 39637 | 10.98 | 25% |
+| R1 draw 5 top-32 | 211 | 39647 | 7.52 | 2% |
+| R2 draw 3 top-32 | 211 | 39652 | 8.02 | 6% |
+| R2 draw 4 top-32 | 211 | 39674 | 11.02 | 38% |
+| R2 draw 5 top-32 | 211 | 39688 | 10.10 | 17% |
+| R3 draw 3 top-32 | 211 | 39697 | 11.74 | 38% |
+| R3 draw 4 top-32 | 211 | 39704 | 10.92 | 31% |
+| R3 draw 5 top-32 | 211 | 39710 | 10.53 | 27% |
+| R4 at 1.2 top-32 | 211 | 39602 | 7.12 | 6% |
+| R0 random-32, `READOUT_SEED` 0 | 211 | 39604 | 3.28 | 0% |
+| R0 random-32, `READOUT_SEED` 1 | 211 | 39606 | 6.04 | 0% |
+| R0 random-32, `READOUT_SEED` 2 | 211 | 39619 | 5.25 | 0% |
+| R0 bypass, 4.5 m/s | 211 | 39716 | 14.17 | 83% |
+| R0 bypass, 4.0 m/s | 211 | 39723 | 12.64 | 69% |
+| R0 model-side w0.9 | 211 | 39726 | 13.99 | 77% |
+| R0 model-side w0.9 | 212 | 39732 | 11.96 | 58% |
+| R0 model-side w0.9 | 213 | 39735 | 12.01 | 56% |
+| R0 model-side w1.1 | 211 | 39740 | 11.88 | 50% |
+| R0 model-side w1.1 | 212 | 39743 | 10.47 | 27% |
+| R0 model-side w1.1 | 213 | 39748 | 9.19 | 19% |
+| R0 model-side tmbr18 | 211 | 39815 | 12.16 | 58% |
+| R0 model-side tmbr18 | 212 | 39818 | 9.77 | 29% |
+| R0 model-side tmbr18 | 213 | 39822 | 11.30 | 48% |
+| R0 model-side tmbr22 | 211 | 39824 | 13.15 | 60% |
+| R0 model-side tmbr22 | 212 | 39826 | 10.97 | 31% |
+| R0 model-side tmbr22 | 213 | 40016 | 11.43 | 42% |
+| R0 model-side tau4.5 | 211 | 40034 | 13.28 | 69% |
+| R0 model-side tau4.5 | 212 | 40218 | 12.52 | 60% |
+| R0 model-side tau4.5 | 213 | 40268 | 11.95 | 44% |
+| R0 model-side tau5.5 | 211 | 40546 | 12.30 | 58% |
+| R0 model-side tau5.5 | 212 | 40738 | 11.77 | 48% |
+| R0 model-side tau5.5 | 213 | 40859 | 10.87 | 38% |
+
+- **Screened readout (top-32 plus lane).** R0's median is 9.21 s, about 3 s below its hand-picked readout. As the preregistration expected, it is a floor on what a screened readout carries. With one seed each, the medians over three draws are R1 10.98 s, R2 10.10 s and R3 10.92 s, all above R0's. With this readout, too, R1 to R3 show no loss.
+- **Random readout.** Three random sets of 32 descending neurons on R0 ride 3.28 to 6.04 s in the last generation, around the 5.7 s hands-off floor.
+- **Sensory bypass.** Reading the sense populations directly rides 14.17 s at 4.5 m/s and 12.64 s at 4.0 m/s. This is the ceiling: the sense signals alone are enough to ride, so riding measures whether the wiring passes them through to the readout.
+- **Neuron-model error.** Changing one model parameter of R0 by 10% gives these medians over seeds 211 to 213, against R0's 12.45 s: synaptic scale ×0.9 12.01 s and ×1.1 10.47 s; membrane time constant 18 ms 11.30 s and 22 ms 11.43 s; synaptic time constant 4.5 ms 12.52 s and 5.5 ms 11.77 s. These shifts (+0.07 to −1.98 s) are of the same size as those of R1 to R3 (−0.73 to −1.04 s). A 10% error in the neuron model can therefore matter as much as the wiring errors tested here.
 
 ## 4. Results: Tracks B and C
 
@@ -711,13 +709,9 @@ At the wing-motor site (67 neurons), N90 in screen order is 2 to 5 on R0 to R3 a
 
 **No prediction is tested by Track B or Track C.** The preregistration states no numerical Track B prediction. Section 4.1 is reported as the decoder-free result of section 6. Track C likewise has no numbered prediction; its confirmatory run (section 4.3) is descriptive.
 
-**Prediction 2 (transition between R3 and R3.5).** Track B falls at the same place: R3 scores 1.000 and R3.5 scores 0.000. Prediction 2 is stated on riding time, though. Its R3.5 clause waits on R0's median over five seeds.
+**Prediction 2 (transition between R3 and R3.5).** Prediction 2 is stated on riding time, and it holds (section 3.5). Track B falls at the same place: R3 scores 1.000 and R3.5 scores 0.000.
 
-R3.5's single ride (2.71 s) is 21% of R0's seed-211 ride and 22% of its seed-212 ride. [pending: R0 CEM seeds 213 to 215 at 4.5 m/s, for R0's primary outcome]
-
-**Prediction 5 (Track B as headline).** This prediction makes Track B the headline result only if R4's single ride rides as well as R0, meaning at or above R0's primary outcome minus one seed-SD. R4 rode 2.96 s, 23% of R0's seed-211 ride (12.79 s, job 38263) and 24% of its seed-212 ride (12.45 s, job 38798).
-
-So unless R0's five seeds come out very differently, the condition is not met. The decision waits on R0's five-seed median and seed-SD. [pending: R0 CEM seeds 213 to 215 at 4.5 m/s]
+**Prediction 5 (Track B as headline).** This prediction makes Track B the headline result only if R4's single ride rides as well as R0, meaning at or above R0's primary outcome minus one seed-SD. R4 rode 2.96 s against a threshold of 11.81 s (12.45 − 0.64 s), so the condition is not met.
 
 **Prediction 4 (R5 fails the pre-test at every scale).** This prediction concerns the transmission pre-test, not Track B. R5's Track B score at its closed-loop scale (0.056) is reported next to it and does not decide it.
 
@@ -727,30 +721,22 @@ So unless R0's five seeds come out very differently, the condition is not met. T
 
 ### 5.1 Milestones
 
-| Milestone | Date | Status on 2026-11-16 |
+| Milestone | Date | Status on 2026-12-25 |
 |---|---|---|
 | M2: interim three-row figure (riding, decoder-free predictions, decodability; R0 to R5 on a shared axis) | 13 Nov 2026 | Done. First version 2026-11-11, after three independent reviews. It is built by `tools/interim_figure.py` and written to `site/figures/interim.{svg,png,json}`, with data up to 2026-11-11. |
-| All runs done (semester plan) | 20 Nov 2026 | Will not be met: 30 of 100 primary rides done on 2026-11-16, 70 left, then the secondary design. |
-| M3: semester report (figure, methods, a ledger of every job, all code and decoders released) | 4 Dec 2026 | [pending: the rides will not all be finished by this date if the queue runs at its estimated length] |
-| Confirmatory and secondary rides | Jun 2027 | In progress: 30 of 100 primary rides done on 2026-11-16; about four weeks of queue left on 2026-11-11 (section 5.3). |
+| All runs done (semester plan) | 20 Nov 2026 | Missed. The last primary ride finished on 2026-12-03 and the last secondary ride on 2026-12-11. |
+| M3: semester report (figure, methods, a ledger of every job, all code and decoders released) | 4 Dec 2026 | Not finished by that date. This draft now has every preregistered result; the figure and the archived release are still to do. |
+| Confirmatory and secondary rides | Jun 2027 | Done on 2026-12-11. |
 
-The interim figure has three rows:
+The interim figure has not been redrawn since seed 212 at 4.5 m/s, so its row A shows only part of the primary rides. It has three rows:
 
 - **Row A:** the last-generation riding time of every finished hand-picked-readout search at 4.5 m/s. These are the 60-generation searches, plus R0's three gate pilots, which stopped at 58, 57 and 60 generations. Confirmatory rides are shown filled and pilots open.
 - **Row B:** the Track B confirmatory score for each draw.
 - **Row C:** the confirmatory Track C N90 at the descending site on all 13 confirmatory brains: 2 or 3 in screen order on R0 to R3, 14 to 19 on R3.5, R4 and R5.
 
-### 5.2 What is done and what is pending
+### 5.2 What is done
 
-**Track A, primary design (100 rides).** 30 of the 100 rides are done (`results/rungs/conf_*/v*_s21*/cem.json`):
-
-- Seed 211, 4.5 m/s: R0, plus draws 3, 4 and 5 of each of R1, R2 and R3 (jobs 38263 to 38272).
-- Seed 211, 4.0 m/s: the same ten cells (jobs 38710, 38714, 38728, 38735, 38750, 38758, 38766, 38778, 38783, 38791). Seed 211 is therefore complete on all 20 primary cells.
-- Seed 212, 4.5 m/s: the same ten cells (jobs 38798, 38802, 38806, 38815, 38824, 38831, 38835, 38847, 38897, 38902). Seed 212 is therefore complete at 4.5 m/s.
-
-Held-out replays have finished for all 30 of these rides.
-
-Pending: 70 primary rides. They are seed 212 on all ten cells at 4.0 m/s, and seeds 213 to 215 on all 20 cells, each with its held-out replays.
+**Track A, primary design.** All 100 rides (`results/rungs/conf_*/v*_s21*/cem.json`) and their 400 held-out replays.
 
 The 9 confirmatory draws took the 30-brain pre-test at scale 0.47 (job 38261). R2 draw 3 fails it, on the null only. As section 5 of the preregistration requires, it was ridden anyway, it is reported, and it enters the medians.
 
@@ -762,42 +748,25 @@ The 9 confirmatory draws took the 30-brain pre-test at scale 0.47 (job 38261). R
 | R4 at scale 1.2 | 38372 | 2.96 | 0% |
 | R5 at scale 2.0 | 38373 | 4.34 | 0% |
 
-**Track A, secondary design.** The queue holds 38 secondary rides and prediction 3's four replays. None of them has run. [pending: secondary rides and prediction 3 replays]
+**Track A, secondary design.** All 38 rides and prediction 3's four replays (section 3.6).
 
 **Track B.** Done: R0's reference (job 38414), a one-draw test (job 38415) and the remaining runs, jobs 38416 to 38429 (218 brains, no failed draw). `results/track_b/confirmatory/scores.json` holds 219 brains: R0's reference and 218 rewired brains. The preregistration gives no numerical Track B prediction, so this result does not test anything.
 
 **Track C.** Done: the pilot on R0 to R3 (`results/track_c/r0..r3.json`) and the confirmatory run on all 13 brains (`results/track_c/confirmatory/`).
 
-**Predictions.** None of the preregistered predictions has been tested yet:
+**Predictions.** All five have an outcome: prediction 2 holds, predictions 1, 3 and 4 fail, and prediction 5's condition is not met (section 3.5).
 
-- **Prediction 1** compares R1's and R2's medians (15 runs each: 3 draws x 5 CEM seeds) with R0's median over five seeds, against the SD of R0's five seed means. **Prediction 2** asks whether 1 - median(R3)/median(R0) < 0.30. At 4.5 m/s every cell has seeds 211 and 212. At 4.0 m/s every cell has seed 211 only. Both predictions wait for R0's five seeds at each speed and for the rewired rides of the same seeds.
-- **Prediction 2, transition clause:** R3.5's single ride is 21% of R0's seed-211 ride and 22% of its seed-212 ride. The test waits for R0's median over five seeds.
-- **Prediction 5:** R4's single ride is 23% of R0's seed-211 ride and 24% of its seed-212 ride. The ledger says that unless R0's five seeds come out very differently, prediction 5's condition is not met. That is not final until R0 has all five seeds.
-- **Prediction 3** waits for the secondary design.
-- **Prediction 4** (R5 fails the pre-test at every scale) is contradicted by the pre-tag pre-test, where R5 passes at 2.0, weakly. Section 9a, point 4 of the preregistration keeps the prediction as written and reports it as failed. That evidence is pilot data from before the tag.
+**Still to do for the final report.** Redraw the figure with all rides, bring fly-brain's ledger up to date, and make the archived release (section 6).
 
-### 5.3 Remaining queue
+### 5.3 Queue
 
-On 2026-11-11 all remaining work was put into one chain, then run as a relay (`tools/submit_serial.py --next --after 38272`). Slurm holds one link and one relay job at a time. When it was set up, the chain had 225 links: 128 rides and 97 held-out replays, ordered as follows:
+From 2026-11-11 all remaining work ran as one relay (`tools/submit_serial.py --next`), one job at a time: the primary rides, each followed by its held-out replays, then the secondary rides, then prediction 3's four replays. The confirmatory Track C links went to the front on 2026-11-15. That list was finished on 2026-12-11.
 
-1. the held-out replays of R3 draws 3 to 5;
-2. each remaining primary ride, followed by its held-out replays;
-3. the 38 secondary rides;
-4. prediction 3's four replays.
-
-The ledger estimated about four weeks at that point, at about 5 h per ride and 30 min per replay. The first link was job 38691. A ride stopped by the 340 min cap is queued again and resumes. A link submitted three times is skipped and named in the relay's log.
-
-On 2026-11-15 the confirmatory Track C links were put at the front of the relay (jobs 38854 to 38893). The ledger estimated that this moves the remaining rides back about half a day.
-
-On 2026-11-16 the relay is running seed 212 at 4.0 m/s on R0 (job 38909). What is left:
-
-1. 70 primary rides, each followed by its held-out replays: seed 212 on all ten cells at 4.0 m/s, and seeds 213 to 215 on all 20 cells;
-2. the 38 secondary rides;
-3. prediction 3's four replays.
+**Exploratory follow-up.** On 2026-12-13 a further set of runs, E1, was queued (fly-brain `tools/explore_e1.py`, commit 2cb931c). It adds 19 rides with screened readouts on R3.5, R4 and R5 and more random-32 draws on R0, and it replays every screened and random decoder. It asks whether the collapse past R3 remains when each brain gets its own readout. E1 was planned after the primary results existed and is not part of the preregistered test. One of its 19 rides was done on 2026-12-25. Its results are not reported here, because its script allows a final reading only once every group is complete.
 
 ### 5.4 Deviations from the preregistration
 
-Section 10 of the preregistration has one entry. Entry 1 (2026-11-15, before any confirmatory Track C data was recorded) fixes the Track C points section 7 left open: which decoders are replayed, the ride conditions (off-road rule off), 10 ms bins summed to 100 ms with an exact check against the pilot, screens, the N90 reference, the jGCaMP8 model and the probe geometry. Points (b), (c) and (e) depart from the pilot procedure; none changes a prediction.
+Section 10 of the preregistration, as published in this repository, has one entry. fly-brain's `tools/explore_e1.py` cites an entry 2 (2026-12-13) for the exploratory follow-up; that entry has not been published here yet. Entry 1 (2026-11-15, before any confirmatory Track C data was recorded) fixes the Track C points section 7 left open: which decoders are replayed, the ride conditions (off-road rule off), 10 ms bins summed to 100 ms with an exact check against the pilot, screens, the N90 reference, the jGCaMP8 model and the probe geometry. Points (b), (c) and (e) depart from the pilot procedure; none changes a prediction.
 
 The move to one job at a time on 2026-11-11 is not a deviation. The cluster QoS sets one running job per user (`MaxJobsPU=1`). Slurm does not enforce that limit, but the queue had been holding 2 of the node's 3 GPUs while another user waited. The rides and their order did not change. The only effect is that the time left roughly doubled.
 
@@ -809,14 +778,15 @@ The preregistration left three details open. They were filled in as follows:
 
 ### 5.5 Limitations
 
-- **Few CEM seeds so far.** Seed 211 is done on every primary cell. Seed 212 is done on all ten cells at 4.5 m/s. Seeds 213 to 215 have not run, and at 4.0 m/s every cell has one seed. Single-seed numbers vary a lot: on R2 at 4.0 m/s, draw 5 rode 7.92 s and draw 4 rode 11.57 s; on R1, draw 4 rode 9.35 s and draw 3 rode 13.23 s. The same draw can also move by about 2 s between seeds: R1 draw 3 at 4.5 m/s rode 14.65 s with seed 211 and 12.38 s with seed 212. In the pilots, 2 of 13 searches stalled.
+- **Few seeds and draws.** R0 has five rides per speed, and each of R1 to R3 has three draws of five seeds. The intervals are wide: at 4.0 m/s they span 3.9 to 6.1 s. Differences of 1 s or less between rungs are not resolved.
+- **One ride past R3.** R3.5, R4 and R5 each have one draw, one CEM seed and one CPU ride with the primary readout. The size of the drop is far outside the spread seen on R0 to R3, but its variation between draws is unknown.
 - **GPU nondeterminism.** The engine adds synaptic input with `index_add_` (`brain/engine.py:134`). On a GPU these additions happen in no fixed order, so two runs with the same seed drift apart. Jobs 36543 and 36555 ran the same search with the same seed. Both ended with 35 of 48 riders finishing, but with 885 and 836 finished attempts overall. A CPU run does not reproduce a GPU run either, because the random streams differ by device. The R3.5, R4 and R5 single rides ran on the CPU, the primary rides on the GPU. Each run is one sample and is quoted with its job id.
 - **Pilot and confirmatory.** Runs before the `prereg-v1` tag (2026-11-09) are pilots. They used rewiring draws 1 and 2 and CEM seeds 201 to 203 (203 on R0 only), mostly on the CPU. Confirmatory rides use draws 3 to 5 and seeds 211 to 215.
   - The riding predictions were informed by the pilots, so they are not blind.
   - R3.5, R4 and R5 ride draw 1, which the pilots used. For R4 this includes a pilot ride with the primary readout. Predictions 3 and 5, and the R3.5 clause of prediction 2, are therefore not tested on a new draw.
   - In Track B, the half-of-R0 criterion, the choice of rows and the bilateral drive were set after the pilot.
 - **Readout chosen on R0.** The primary readout (42 cell types, 112 neurons on R0, plus the lane channel) was chosen on the real wiring, after the pilots, so it favours R0. A rung that loses riding time is not, by itself, evidence that the rung carries no usable signal.
-- **Top-32 readout is a floor.** On R0's pilot, the secondary top-32 readout with the lane channel did not hold the lane. Its results are read only as a floor on what a screened readout carries.
+- **Top-32 readout is a floor.** On R0, the secondary top-32 readout with the lane channel did not hold the lane in the pilot, and its five confirmatory searches ride about 3 s shorter than the primary readout's. Its results are read only as a floor on what a screened readout carries.
 
 ## 6. Data and code availability
 
@@ -825,6 +795,7 @@ The preregistration left three details open. They were filled in as follows:
 | Project repository (preregistration, Track B prediction table, figure scripts, site) | github.com/victory-c/scrambled-brains |
 | Simulator, rung generators, ride and replay pipeline, results and ledger (`docs/CURRENT_NUMBERS.md`, `JOBS.md`) | github.com/victory-c/fly-brain |
 | Project site and interim figure | victory-c.github.io/scrambled-brains |
+| Track A statistics (medians, intervals, predictions, Appendix A) | `tools/track_a_stats.py` in victory-c/scrambled-brains |
 | Preregistration | `docs/PREREGISTRATION.md` in victory-c/scrambled-brains, fixed by git tag `prereg-v1` (2026-11-09) |
 | Track B predictions | `docs/track_b_predictions.csv` in victory-c/scrambled-brains |
 | Interim figure values with source files | `site/figures/interim.json` in victory-c/scrambled-brains |
@@ -833,3 +804,110 @@ The preregistration left three details open. They were filled in as follows:
 The simulator implements the Shiu et al. 2024 leaky integrate-and-fire model and matches Brian2 spike for spike (`tests/test_brian2.py`). It runs on the male CNS v1.0 connectome (Janelia FlyEM, Cambridge, Google; CC BY 4.0).
 
 Each Track A search writes its results to `results/rungs/<tag>/v<speed>_s<seed>/cem.json`, and its held-out replays go under `heldout/`. Track B results are in `results/track_b/confirmatory/`, the Track C pilot in `results/track_c/`, and the confirmatory Track C in `results/track_c/confirmatory/`.
+
+## Appendix A. Every primary ride
+
+Riding time, finish fraction and the mean over the last five generations come from the search. The lane-filter gain is that of the final mean decoder. The last four columns are its held-out replays: riding time in seconds, with riders finished out of 48 in brackets. All rides ran on the GPU for 60 generations, and all replays on the CPU. The table is printed by `tools/track_a_stats.py`.
+
+| Speed (m/s) | Seed | Rung | Draw | Job | Riding time (s) | Finished | Last five gen. (s) | Lane-filter gain | gust301 | gust302 | +0.5 m/s | −0.5 m/s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4.5 | 211 | R0 | — | 38263 | 12.79 | 63% | 12.43 | +0.02 | 14.05 (38) | 14.80 (46) | 13.10 (28) | 7.77 (0) |
+| 4.5 | 211 | R1 | 3 | 38264 | 14.65 | 85% | 14.32 | −0.11 | 14.75 (44) | 15.00 (48) | 14.61 (42) | 12.71 (24) |
+| 4.5 | 211 | R1 | 4 | 38265 | 13.72 | 71% | 13.02 | −0.09 | 14.89 (46) | 14.84 (47) | 14.45 (42) | 11.43 (10) |
+| 4.5 | 211 | R1 | 5 | 38266 | 10.47 | 42% | 10.15 | −0.02 | 13.56 (36) | 13.87 (41) | 10.10 (17) | 7.85 (0) |
+| 4.5 | 211 | R2 | 3 | 38267 | 12.02 | 44% | 11.53 | −0.05 | 11.92 (26) | 11.99 (24) | 12.13 (27) | 8.89 (4) |
+| 4.5 | 211 | R2 | 4 | 38268 | 13.05 | 71% | 13.35 | −0.16 | 15.00 (48) | 14.63 (44) | 14.32 (42) | 12.31 (18) |
+| 4.5 | 211 | R2 | 5 | 38269 | 13.26 | 71% | 13.05 | −0.07 | 14.21 (41) | 14.46 (42) | 11.08 (19) | 8.76 (4) |
+| 4.5 | 211 | R3 | 3 | 38270 | 13.19 | 60% | 13.10 | −0.18 | 14.07 (33) | 14.15 (34) | 10.99 (15) | 10.50 (9) |
+| 4.5 | 211 | R3 | 4 | 38271 | 13.37 | 69% | 11.83 | −0.13 | 13.87 (34) | 13.05 (30) | 11.42 (17) | 7.19 (0) |
+| 4.5 | 211 | R3 | 5 | 38272 | 13.54 | 75% | 13.25 | −0.13 | 14.54 (43) | 14.40 (39) | 9.35 (14) | 11.52 (10) |
+| 4.5 | 212 | R0 | — | 38798 | 12.45 | 52% | 11.36 | −0.10 | 13.77 (33) | 13.02 (30) | 11.56 (13) | 7.84 (0) |
+| 4.5 | 212 | R1 | 3 | 38802 | 12.38 | 73% | 13.62 | −0.18 | 14.90 (47) | 15.00 (48) | 14.66 (42) | 5.17 (1) |
+| 4.5 | 212 | R1 | 4 | 38806 | 12.95 | 60% | 12.46 | −0.12 | 14.94 (47) | 14.88 (46) | 14.54 (42) | 8.91 (1) |
+| 4.5 | 212 | R1 | 5 | 38815 | 11.23 | 38% | 11.26 | −0.15 | 13.66 (36) | 12.66 (31) | 11.12 (25) | 7.57 (1) |
+| 4.5 | 212 | R2 | 3 | 38824 | 12.77 | 60% | 12.00 | −0.08 | 13.64 (35) | 13.57 (39) | 10.60 (21) | 8.56 (2) |
+| 4.5 | 212 | R2 | 4 | 38831 | 12.47 | 58% | 12.96 | −0.18 | 14.92 (47) | 14.34 (43) | 14.91 (46) | 7.01 (1) |
+| 4.5 | 212 | R2 | 5 | 38835 | 11.02 | 48% | 11.28 | −0.06 | 14.50 (44) | 14.41 (41) | 12.77 (30) | 5.40 (0) |
+| 4.5 | 212 | R3 | 3 | 38847 | 11.66 | 40% | 12.36 | −0.16 | 13.58 (31) | 13.26 (34) | 12.35 (21) | 8.44 (2) |
+| 4.5 | 212 | R3 | 4 | 38897 | 11.28 | 35% | 10.50 | −0.11 | 13.77 (36) | 13.48 (36) | 12.71 (26) | 5.20 (0) |
+| 4.5 | 212 | R3 | 5 | 38902 | 11.25 | 38% | 11.63 | −0.15 | 14.64 (44) | 14.35 (38) | 14.17 (39) | 7.44 (0) |
+| 4.5 | 213 | R0 | — | 39010 | 11.88 | 48% | 12.07 | −0.23 | 14.29 (41) | 12.89 (34) | 13.29 (28) | 8.64 (2) |
+| 4.5 | 213 | R1 | 3 | 39017 | 14.12 | 81% | 14.42 | −0.27 | 15.00 (48) | 14.92 (47) | 14.65 (43) | 7.66 (1) |
+| 4.5 | 213 | R1 | 4 | 39029 | 11.61 | 48% | 12.53 | −0.17 | 13.57 (37) | 14.70 (43) | 10.71 (13) | 10.92 (8) |
+| 4.5 | 213 | R1 | 5 | 39042 | 9.81 | 27% | 9.49 | −0.12 | 12.72 (30) | 12.04 (23) | 10.00 (6) | 6.28 (0) |
+| 4.5 | 213 | R2 | 3 | 39049 | 10.49 | 38% | 10.58 | −0.15 | 11.01 (21) | 13.13 (30) | 11.89 (22) | 8.17 (3) |
+| 4.5 | 213 | R2 | 4 | 39068 | 10.63 | 42% | 11.84 | −0.31 | 13.64 (37) | 14.17 (39) | 13.19 (30) | 8.55 (2) |
+| 4.5 | 213 | R2 | 5 | 39079 | 11.92 | 48% | 12.09 | −0.09 | 14.72 (43) | 13.85 (36) | 14.34 (40) | 9.70 (6) |
+| 4.5 | 213 | R3 | 3 | 39083 | 11.48 | 48% | 11.79 | −0.26 | 13.62 (33) | 14.00 (36) | 12.84 (29) | 7.42 (2) |
+| 4.5 | 213 | R3 | 4 | 39097 | 10.98 | 40% | 11.16 | −0.28 | 11.91 (25) | 12.34 (24) | 7.98 (6) | 8.80 (3) |
+| 4.5 | 213 | R3 | 5 | 39114 | 10.59 | 31% | 11.48 | −0.16 | 13.59 (38) | 12.51 (25) | 10.61 (13) | 7.61 (0) |
+| 4.5 | 214 | R0 | — | 39182 | 12.91 | 65% | 12.80 | −0.11 | 14.38 (40) | 14.58 (43) | 13.48 (32) | 9.61 (3) |
+| 4.5 | 214 | R1 | 3 | 39195 | 13.63 | 79% | 13.84 | −0.20 | 14.65 (44) | 14.90 (45) | 14.32 (41) | 7.86 (1) |
+| 4.5 | 214 | R1 | 4 | 39200 | 9.91 | 25% | 10.51 | −0.19 | 13.04 (29) | 12.37 (26) | 9.59 (18) | 7.44 (1) |
+| 4.5 | 214 | R1 | 5 | 39207 | 11.94 | 54% | 12.29 | −0.08 | 14.62 (43) | 14.10 (41) | 14.00 (35) | 6.41 (0) |
+| 4.5 | 214 | R2 | 3 | 39211 | 11.29 | 38% | 10.74 | −0.07 | 12.21 (33) | 12.17 (28) | 8.53 (11) | 8.86 (6) |
+| 4.5 | 214 | R2 | 4 | 39215 | 11.68 | 44% | 12.30 | −0.05 | 14.05 (35) | 14.61 (41) | 14.22 (39) | 6.92 (0) |
+| 4.5 | 214 | R2 | 5 | 39219 | 10.68 | 35% | 11.21 | −0.09 | 13.55 (30) | 13.74 (33) | 13.79 (36) | 6.50 (0) |
+| 4.5 | 214 | R3 | 3 | 39223 | 13.10 | 58% | 13.46 | −0.20 | 14.51 (40) | 14.20 (40) | 14.26 (38) | 7.28 (1) |
+| 4.5 | 214 | R3 | 4 | 39227 | 12.87 | 56% | 12.65 | −0.17 | 14.38 (42) | 14.40 (41) | 13.13 (29) | 8.22 (1) |
+| 4.5 | 214 | R3 | 5 | 39235 | 13.23 | 71% | 13.24 | −0.11 | 14.30 (41) | 14.60 (44) | 13.74 (34) | 9.51 (2) |
+| 4.5 | 215 | R0 | — | 39311 | 11.38 | 40% | 11.64 | −0.16 | 14.06 (36) | 14.19 (40) | 11.19 (20) | 6.68 (0) |
+| 4.5 | 215 | R1 | 3 | 39319 | 11.72 | 44% | 11.65 | −0.17 | 14.52 (42) | 14.56 (45) | 11.68 (24) | 5.97 (0) |
+| 4.5 | 215 | R1 | 4 | 39337 | 11.06 | 38% | 11.20 | −0.16 | 13.65 (35) | 13.84 (33) | 11.73 (19) | 7.81 (0) |
+| 4.5 | 215 | R1 | 5 | 39357 | 10.19 | 33% | 10.89 | −0.10 | 13.54 (35) | 14.09 (35) | 12.52 (25) | 7.15 (0) |
+| 4.5 | 215 | R2 | 3 | 39386 | 9.07 | 15% | 9.84 | −0.07 | 11.07 (15) | 12.01 (27) | 11.64 (21) | 7.36 (1) |
+| 4.5 | 215 | R2 | 4 | 39397 | 11.41 | 50% | 12.23 | −0.19 | 14.07 (41) | 13.55 (35) | 13.11 (30) | 10.14 (6) |
+| 4.5 | 215 | R2 | 5 | 39403 | 9.28 | 23% | 10.02 | −0.28 | 11.67 (22) | 11.98 (26) | 9.27 (12) | 6.24 (0) |
+| 4.5 | 215 | R3 | 3 | 39410 | 12.51 | 65% | 13.16 | −0.26 | 14.75 (44) | 14.78 (46) | 14.38 (42) | 8.28 (2) |
+| 4.5 | 215 | R3 | 4 | 39416 | 10.63 | 31% | 10.64 | −0.26 | 12.98 (28) | 12.80 (28) | 10.36 (6) | 7.93 (2) |
+| 4.5 | 215 | R3 | 5 | 39461 | 11.55 | 50% | 11.91 | −0.17 | 13.71 (36) | 14.07 (39) | 12.32 (27) | 7.60 (0) |
+| 4.0 | 211 | R0 | — | 38710 | 12.74 | 60% | 11.77 | +0.01 | 14.21 (40) | 14.73 (44) | 12.78 (32) | 9.27 (4) |
+| 4.0 | 211 | R1 | 3 | 38714 | 13.23 | 73% | 12.88 | −0.15 | 14.88 (47) | 14.42 (42) | 14.52 (42) | 9.31 (4) |
+| 4.0 | 211 | R1 | 4 | 38728 | 9.35 | 21% | 9.01 | −0.07 | 10.89 (15) | 10.54 (12) | 9.18 (7) | 7.79 (0) |
+| 4.0 | 211 | R1 | 5 | 38735 | 11.11 | 29% | 10.59 | −0.03 | 12.74 (32) | 12.55 (30) | 7.06 (3) | 7.37 (2) |
+| 4.0 | 211 | R2 | 3 | 38750 | 8.16 | 13% | 8.26 | −0.02 | 11.04 (15) | 9.78 (8) | 9.97 (15) | 6.95 (0) |
+| 4.0 | 211 | R2 | 4 | 38758 | 11.57 | 46% | 10.66 | −0.18 | 13.60 (35) | 12.64 (33) | 11.53 (23) | 7.27 (2) |
+| 4.0 | 211 | R2 | 5 | 38766 | 7.92 | 8% | 8.30 | −0.04 | 10.51 (9) | 10.45 (9) | 9.19 (6) | 7.72 (0) |
+| 4.0 | 211 | R3 | 3 | 38778 | 10.08 | 27% | 10.10 | −0.05 | 10.99 (20) | 11.67 (23) | 7.29 (4) | 6.65 (0) |
+| 4.0 | 211 | R3 | 4 | 38783 | 8.77 | 2% | 8.34 | +0.10 | 9.65 (0) | 9.26 (2) | 9.87 (10) | 6.81 (0) |
+| 4.0 | 211 | R3 | 5 | 38791 | 10.37 | 25% | 10.74 | −0.10 | 13.57 (34) | 13.75 (32) | 14.03 (33) | 7.19 (0) |
+| 4.0 | 212 | R0 | — | 38909 | 8.17 | 8% | 9.04 | −0.04 | 11.77 (19) | 10.53 (18) | 10.59 (17) | 7.18 (0) |
+| 4.0 | 212 | R1 | 3 | 38918 | 11.65 | 48% | 11.69 | −0.14 | 13.58 (31) | 13.40 (31) | 11.15 (11) | 5.05 (0) |
+| 4.0 | 212 | R1 | 4 | 38923 | 10.29 | 27% | 10.32 | −0.11 | 10.05 (12) | 11.03 (19) | 8.48 (8) | 6.31 (0) |
+| 4.0 | 212 | R1 | 5 | 38928 | 8.05 | 17% | 8.67 | −0.05 | 10.78 (21) | 9.26 (14) | 5.80 (0) | 6.41 (1) |
+| 4.0 | 212 | R2 | 3 | 38933 | 8.36 | 8% | 7.82 | −0.00 | 9.34 (6) | 10.12 (9) | 8.70 (5) | 7.48 (0) |
+| 4.0 | 212 | R2 | 4 | 38938 | 8.49 | 13% | 8.79 | −0.03 | 11.33 (17) | 11.84 (18) | 10.28 (14) | 8.07 (2) |
+| 4.0 | 212 | R2 | 5 | 38949 | 9.13 | 10% | 8.74 | −0.10 | 11.21 (14) | 11.76 (15) | 10.63 (22) | 5.82 (0) |
+| 4.0 | 212 | R3 | 3 | 38953 | 8.60 | 19% | 9.37 | −0.15 | 12.90 (29) | 13.24 (30) | 12.57 (17) | 6.18 (0) |
+| 4.0 | 212 | R3 | 4 | 38957 | 9.09 | 13% | 8.58 | −0.04 | 10.14 (12) | 10.33 (10) | 9.05 (7) | 6.39 (0) |
+| 4.0 | 212 | R3 | 5 | 39000 | 9.37 | 15% | 9.42 | −0.08 | 10.98 (14) | 11.60 (19) | 11.51 (15) | 6.92 (0) |
+| 4.0 | 213 | R0 | — | 39122 | 9.82 | 25% | 9.95 | −0.12 | 12.90 (27) | 12.54 (26) | 11.27 (17) | 6.85 (0) |
+| 4.0 | 213 | R1 | 3 | 39128 | 11.33 | 40% | 11.69 | −0.27 | 14.68 (41) | 13.96 (39) | 13.46 (30) | 8.96 (4) |
+| 4.0 | 213 | R1 | 4 | 39133 | 10.43 | 25% | 10.85 | −0.07 | 13.64 (33) | 13.70 (35) | 10.74 (20) | 8.84 (2) |
+| 4.0 | 213 | R1 | 5 | 39141 | 9.30 | 29% | 9.68 | −0.10 | 13.60 (35) | 12.89 (30) | 12.62 (24) | 6.80 (0) |
+| 4.0 | 213 | R2 | 3 | 39145 | 9.19 | 17% | 9.33 | −0.12 | 10.75 (15) | 10.60 (11) | 7.73 (9) | 7.34 (1) |
+| 4.0 | 213 | R2 | 4 | 39149 | 12.52 | 60% | 12.42 | −0.19 | 14.52 (43) | 14.82 (44) | 12.61 (28) | 8.36 (4) |
+| 4.0 | 213 | R2 | 5 | 39156 | 10.65 | 33% | 10.40 | −0.16 | 11.31 (22) | 11.89 (25) | 8.12 (11) | 7.62 (1) |
+| 4.0 | 213 | R3 | 3 | 39160 | 8.18 | 8% | 8.03 | −0.18 | 8.92 (5) | 9.65 (9) | 8.81 (8) | 6.21 (0) |
+| 4.0 | 213 | R3 | 4 | 39169 | 11.07 | 31% | 10.95 | −0.17 | 12.80 (24) | 12.30 (19) | 10.19 (15) | 7.41 (0) |
+| 4.0 | 213 | R3 | 5 | 39173 | 10.96 | 31% | 11.20 | −0.20 | 13.76 (34) | 13.74 (34) | 13.33 (32) | 7.17 (1) |
+| 4.0 | 214 | R0 | — | 39241 | 11.29 | 44% | 11.66 | −0.07 | 14.00 (36) | 12.87 (26) | 11.62 (17) | 7.58 (1) |
+| 4.0 | 214 | R1 | 3 | 39249 | 13.00 | 69% | 13.35 | −0.11 | 14.63 (40) | 14.75 (45) | 13.60 (26) | 5.39 (0) |
+| 4.0 | 214 | R1 | 4 | 39253 | 9.75 | 19% | 10.20 | −0.10 | 12.19 (21) | 12.85 (24) | 10.09 (8) | 8.38 (4) |
+| 4.0 | 214 | R1 | 5 | 39258 | 8.77 | 15% | 9.03 | −0.04 | 10.61 (9) | 11.10 (17) | 10.46 (19) | 5.18 (0) |
+| 4.0 | 214 | R2 | 3 | 39262 | 8.71 | 13% | 9.10 | −0.04 | 10.34 (11) | 9.83 (10) | 8.76 (10) | 7.47 (0) |
+| 4.0 | 214 | R2 | 4 | 39271 | 8.09 | 2% | 8.00 | −0.01 | 9.56 (4) | 9.03 (1) | 8.99 (2) | 6.14 (0) |
+| 4.0 | 214 | R2 | 5 | 39280 | 10.40 | 35% | 10.94 | −0.08 | 13.57 (31) | 13.92 (30) | 13.03 (27) | 8.41 (0) |
+| 4.0 | 214 | R3 | 3 | 39289 | 10.73 | 27% | 11.72 | −0.09 | 13.31 (32) | 13.69 (32) | 13.24 (26) | 6.33 (0) |
+| 4.0 | 214 | R3 | 4 | 39297 | 10.99 | 31% | 11.48 | −0.10 | 13.65 (30) | 13.76 (30) | 12.31 (21) | 8.03 (0) |
+| 4.0 | 214 | R3 | 5 | 39304 | 10.97 | 31% | 11.75 | −0.18 | 14.03 (37) | 14.18 (35) | 12.57 (21) | 6.65 (0) |
+| 4.0 | 215 | R0 | — | 39468 | 8.11 | 8% | 8.83 | −0.12 | 10.86 (8) | 12.18 (18) | 9.32 (13) | 7.33 (0) |
+| 4.0 | 215 | R1 | 3 | 39479 | 9.68 | 23% | 10.54 | −0.20 | 13.37 (31) | 13.53 (33) | 13.87 (35) | 8.91 (2) |
+| 4.0 | 215 | R1 | 4 | 39488 | 8.37 | 6% | 8.75 | −0.10 | 10.62 (18) | 10.51 (13) | 8.33 (8) | 6.71 (0) |
+| 4.0 | 215 | R1 | 5 | 39498 | 7.51 | 4% | 8.21 | −0.02 | 10.13 (8) | 10.93 (11) | 6.87 (1) | 6.49 (0) |
+| 4.0 | 215 | R2 | 3 | 39505 | 6.53 | 0% | 7.41 | −0.10 | 9.06 (0) | 9.61 (5) | 8.73 (5) | 6.38 (0) |
+| 4.0 | 215 | R2 | 4 | 39509 | 9.61 | 19% | 9.68 | −0.18 | 12.85 (29) | 12.78 (25) | 12.44 (26) | 7.81 (0) |
+| 4.0 | 215 | R2 | 5 | 39520 | 7.49 | 2% | 7.58 | −0.12 | 7.38 (4) | 9.86 (6) | 5.58 (1) | 4.72 (0) |
+| 4.0 | 215 | R3 | 3 | 39530 | 7.25 | 8% | 7.82 | −0.06 | 10.27 (3) | 10.18 (5) | 7.48 (5) | 5.97 (0) |
+| 4.0 | 215 | R3 | 4 | 39534 | 8.03 | 10% | 8.29 | −0.17 | 10.28 (15) | 10.46 (14) | 7.64 (7) | 7.38 (1) |
+| 4.0 | 215 | R3 | 5 | 39540 | 7.44 | 4% | 6.59 | −0.16 | 8.94 (2) | 8.66 (1) | 8.96 (6) | 6.06 (0) |
